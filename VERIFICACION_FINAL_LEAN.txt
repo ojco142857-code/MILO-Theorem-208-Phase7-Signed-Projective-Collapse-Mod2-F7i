@@ -1,0 +1,13 @@
+VERIFICACION FORMAL LEAN 4.36.0 + MATHLIB — 199_Teorema_208_Phase7_Signed_Codigo01_MILO661_Bloque1_Mod7_Normas
+Fecha local: 2026-12-30 (Honda, Tolima, Colombia)
+LEAN_NUM_THREADS=1 | lean -j 1
+Teorema208Phase7Signed.lean EXIT_CODE=0
+Teorema208Phase7SignedVerificado.lean EXIT_CODE=0
+sorry: 0 | sorryAx: 0 | native_decide: 0
+
+=== Salida de #print axioms (Teorema208Phase7SignedVerificado.lean) ===
+'Teorema208Phase7SignedVerificado.teorema_208_phase7_signed' depends on axioms: [propext, Quot.sound]
+'Teorema208Phase7SignedVerificado.motor1_orbita_completa_mod7' depends on axioms: [propext, Quot.sound]
+'Teorema208Phase7SignedVerificado.motor2_signo_explicito_mod4' depends on axioms: [propext, Quot.sound]
+'Teorema208Phase7SignedVerificado.motor3_necesidad_del_signo' depends on axioms: [propext, Quot.sound]
+'Teorema208Phase7SignedVerificado.teorema_maestro_208' depends on axioms: [propext, Quot.sound]

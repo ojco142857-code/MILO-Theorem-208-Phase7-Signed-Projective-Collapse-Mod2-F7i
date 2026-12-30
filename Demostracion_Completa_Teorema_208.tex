@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{4em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcommand{\tablacaption}[1]{\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#208 de MILO}\\[0.45em]
+{\large Periodicidad de semiper\'iodo $2$ para la familia $L = 5^a \cdot 17 \cdot 661$ (Bloque~1)}\\[0.3em]
+{\small \path{MILO.CierreFamilia_5a_17_661.Bloque1.phase7_signed}}\\[0.75em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+En el cierre de la familia infinita $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$) del Nivel~3 ($N_3$, $\omega(E) = 3$) para cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos~\cite{Bremner,Cain,RomeYamagishi,AuelSinger}, el Bloque~1 del C\'odigo~01 (\path{Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}) proyecta las fases gaussianas sobre los cuerpos cuadr\'aticos $\F_7[i]$ y $\F_{191}[i]$. Como $7 \equiv 3 \pmod{4}$ es primo, $\F_7[i] \cong \F_{49}$, y la fase normalizada $h_{5,7} = (0, 1) = i$ tiene orden exactamente $4$ y semiper\'iodo $2$. El Teorema \#208 colapsa todos los infinitos exponentes $a \in \N$ a exactamente dos clases proyectivas m\'odulo signo: $a \bmod 2 \in \{0, 1\}$.
+
+El prop\'osito de este documento es ofrecer una demostraci\'on autocontenida, paso a paso y sin omisiones del Teorema \#208 junto con todos los motores estructurales (optimidad de cotas, necesidad de hip\'otesis, testigos exactos y puentes hacia los teoremas contiguos), verificada simult\'aneamente en aritm\'etica exacta (SymPy) y en el asistente de pruebas Lean 4.36.0 + Mathlib.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#208 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#208, \texttt{phase7\_signed})} Para todo $a \in \N$, $\mathrm{gp}(h_{5,7}, a) = \mathrm{gp}(h_{5,7}, a \bmod 2) \lor \mathrm{gp}(h_{5,7}, a) = \mathrm{gn}(\mathrm{gp}(h_{5,7}, a \bmod 2))$.
+\item \textbf{(Motor 1)} \'Orbita completa de $4$ estados: $h_{5,7}^0 = (1, 0)$, $h_{5,7}^1 = (0, 1)$, $h_{5,7}^2 = (6, 0) = (-1, 0)$, $h_{5,7}^3 = (0, 6) = (0, -1)$, $h_{5,7}^4 = (1, 0)$.
+\item \textbf{(Motor 2)} Regla expl\'icita de signo: positivo si $a \bmod 4 \in \{0, 1\}$ y negativo ($\mathrm{gn}$) si $a \bmod 4 \in \{2, 3\}$.
+\item \textbf{(Motor 3)} Necesidad del signo: en $a = 2$, $h_{5,7}^2 = (-1, 0) \neq (1, 0) = h_{5,7}^{2 \bmod 2}$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema \#208 demuestra incondicionalmente el colapso proyectivo con signo m\'odulo $2$ de $h_{5,7}^a$ en $\F_7[i]$ para todo $a \in \N$. No cierra por s\'i solo la familia $L = 5^a \cdot 17 \cdot 661$, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+
+\section{Paso previo: Marco diof\'antico est\'andar de MILO y criterios de validez}
+
+Para fijar todas las convenciones del documento sin ambig\"uedad, recordamos las cinco condiciones simult\'aneas que definen un candidato v\'alido en el problema $9/9$ estrictamente positivo de cuadrados m\'agicos $3\times 3$~\cite{Bremner,Cain,RomeYamagishi,AuelSinger}:
+\begin{enumerate}
+\item \textbf{Positividad estricta:} las nueve entradas son cuadrados de enteros estrictamente positivos ($+z_j^2 > 0$, $z_j \in \Z_{>0}$), excluyendo el cero y los cuadrados con signo negativo.
+\item \textbf{Distinci\'on total:} las nueve ra\'ices $z_1, \dots, z_9$ son dos a dos distintas ($z_i \neq z_j$ para $i \neq j$).
+\item \textbf{Primitividad:} $\gcd(z_1, \dots, z_9) = 1$, eliminando escalamientos triviales de soluciones previas.
+\item \textbf{Ocho sumas m\'agicas iguales:} las tres filas, las tres columnas y las dos diagonales principales suman exactamente $3E^2$, donde $E$ es la ra\'iz de la casilla central.
+\item \textbf{Estratificaci\'on por niveles $N_k$:} toda pareja sim\'etrica respecto al centro cumple $a^2 + b^2 = 2E^2$, que en $\Z[i]$ se factoriza sobre los primos $p \equiv 1 \pmod{4}$ que dividen a $E$. Con $N_1$ y $N_2$ cerrados, el Teorema \#208 opera dentro de la arquitectura formal de $N_3$.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla de control: Criterios de integridad y certificaci\'on aplicados al paquete del Teorema \#208.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{4.0cm}|p{5.5cm}|p{4.7cm}|}
+\hline
+Dimensi\'on de control & Requisitos verificados & Evidencia en el paquete \\
+\hline
+Dominio aritm\'etico & Enteros exactos $\Z$, $\N$ y cocientes $\Z/m\Z$ & Sin punto flotante ni aproximaciones \\
+N\'ucleo Lean 4.36.0 & \texttt{EXIT\_CODE = 0}, $0$ \texttt{sorry}, $0$ \texttt{sorryAx} & \path{VERIFICACION_FINAL_LEAN.txt} \\
+Confianza del n\'ucleo & $0$ usos de \texttt{native\_decide} & \texttt{\#print axioms} solo est\'andar \\
+Auditor\'ia SymPy & Rec\'alculo simb\'olico y de fronteras & Consistencia $100\%$ en Python/SymPy \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso previo bis: Parametrizaci\'on centrada en $E^2$ y estructura de ramas en $N_3$}
+
+En coordenadas centradas $M = E^2 J + \Delta$, donde $J$ es la matriz $3\times 3$ de unos, toda matriz m\'agica $3\times 3$ con ocho sumas iguales a $3E^2$ queda determinada por dos par\'ametros de desplazamiento $(a, b)$ tales que las entradas son
+\[
+\begin{pmatrix}
+E^2 - a & E^2 + a + b & E^2 - b \\
+E^2 + a - b & E^2 & E^2 - a + b \\
+E^2 + b & E^2 - a - b & E^2 + a
+\end{pmatrix}.
+\]
+Exigir que las nueve entradas sean cuadrados perfectos positivos dos a dos distintos equivale a resolver simult\'aneamente cuatro progresiones aritm\'eticas de tres cuadrados con t\'ermino medio com\'un $E^2$:
+\begin{align*}
+(E^2 - a) + (E^2 + a) &= 2 E^2, & (E^2 - b) + (E^2 + b) &= 2 E^2, \\
+(E^2 - a - b) + (E^2 + a + b) &= 2 E^2, & (E^2 - a + b) + (E^2 + a - b) &= 2 E^2.
+\end{align*}
+Cada ecuaci\'on de la forma $x^2 + y^2 = 2 E^2$ se reescribe en enteros gaussianos como $((x + y)/2)^2 + ((x - y)/2)^2 = E^2$, vinculando directamente las soluciones con las factorizaciones de $E$ en $\Z[i]$ sobre primos $p \equiv 1 \pmod{4}$. En el Nivel~3 ($N_3$, donde $\omega(E) = 3$), la combinatoria de signos y orientaciones gaussianas divide el espacio de b\'usqueda en las ramas principales ($c = 1, 2, 3$), cuyas familias infinitas, cajas residuales y filtros locales son objeto de la serie de teoremas formales del \'Indice Maestro de MILO. Toda reducci\'on se contrasta sistem\'aticamente con los referentes reproducibles del proyecto (el cuadrado $7/9$ AB1 y los centros $221 = 13 \cdot 17$, $325 = 5^2 \cdot 13$ y $425 = 5^2 \cdot 17$) para garantizar que las hip\'otesis de primitividad y positividad estricta se preserven en cada etapa.
+
+\begin{center}
+\tablacaption{Tabla de referentes reproducibles: Contraste de dominio frente a AB1 y centros base de MILO.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{3.0cm}|p{3.2cm}|p{3.4cm}|p{4.6cm}|}
+\hline
+Referente MILO & Factorizaci\'on & Tipo de centro & Funci\'on de contraste \\
+\hline
+AB1 ($7/9$ cl\'asico) & Cuadrado $7/9$ de referencia & Referente $7/9$ & Descartar equivalencias por simetr\'ia/escala \\
+Centro $221$ & $13 \cdot 17$ & $\omega(E) = 2$ ($N_2$) & Frontera m\'inima de soporte compuesto \\
+Centro $325$ & $5^2 \cdot 13$ & $\omega(E) = 2$ ($N_2$) & Control de potencias en $p = 5$ \\
+Centro $425$ & $5^2 \cdot 17$ & $\omega(E) = 2$ ($N_2$) & Control de cotas $D \ge 425$ en $c = 2$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+
+
+\section{Paso 1: Verificaci\'on de la normalizaci\'on y de la \'orbita de orden $4$ en $\F_7[i]$}
+
+En $\Z/7\Z$, calculamos directamente las potencias sucesivas de $h_{5,7} = (0, 1)$ mediante $\mathrm{gm}((a, b), (c, d)) = (ac - bd,\; ad + bc)$:
+\begin{align*}
+h_{5,7}^0 &= (1, 0), \\
+h_{5,7}^1 &= \mathrm{gm}((1, 0), (0, 1)) = (0, 1), \\
+h_{5,7}^2 &= \mathrm{gm}((0, 1), (0, 1)) = (-1, 0) = (6, 0), \\
+h_{5,7}^3 &= \mathrm{gm}((6, 0), (0, 1)) = (0, 6), \\
+h_{5,7}^4 &= \mathrm{gm}((0, 6), (0, 1)) = (1, 0).
+\end{align*}
+Esto establece simult\'aneamente \texttt{period7} ($h_{5,7}^2 = (-1, 0)$ y $h_{5,7}^4 = (1, 0)$) y el Motor~1.
+
+\section{Paso 2: Reducci\'on al resto m\'odulo $4$ (\texttt{phase7}) y dicotom\'ia m\'odulo $2$}
+
+Aplicando el lema universal \texttt{gp\_mod\_period} con $T = 4$ y $h_{5,7}^4 = (1, 0)$, obtenemos \texttt{phase7}: para todo $a \in \N$, $h_{5,7}^a = h_{5,7}^{a \bmod 4}$. Ahora bien, todo resto $r = a \bmod 4 \in \{0, 1, 2, 3\}$ satisface exactamente una de dos igualdades:
+\begin{enumerate}
+\item \textbf{Caso $a \bmod 4 \in \{0, 1\}$:} entonces $a \bmod 4 = a \bmod 2$, y en consecuencia
+\[
+h_{5,7}^a = h_{5,7}^{a \bmod 4} = h_{5,7}^{a \bmod 2}.
+\]
+\item \textbf{Caso $a \bmod 4 \in \{2, 3\}$:} entonces $a \bmod 4 = (a \bmod 2) + 2$. Usando la aditividad de exponentes \texttt{gp\_add} y el semiper\'iodo $h_{5,7}^2 = (-1, 0)$, si $h_{5,7}^{a \bmod 2} = (u, v)$ resulta
+\[
+h_{5,7}^a = \mathrm{gm}\bigl(h_{5,7}^{a \bmod 2},\; h_{5,7}^2\bigr) = \mathrm{gm}\bigl((u, v), (-1, 0)\bigr) = (-u, -v) = \mathrm{gn}\bigl(h_{5,7}^{a \bmod 2}\bigr).
+\]
+\end{enumerate}
+Esto concluye tanto el Teorema \#208 (\texttt{phase7\_signed}) como la clasificaci\'on expl\'icita de signos del Motor~2.
+
+\section{Paso 3: Necesidad del signo, control de paridad y auditor\'ia SymPy}
+
+El Motor~3 exhibe el testigo m\'inimo $a = 2$: como $2 \bmod 2 = 0$, se tiene $h_{5,7}^{2 \bmod 2} = (1, 0)$, mientras que $h_{5,7}^2 = (6, 0) \neq (1, 0)$ en $\F_7[i]$ (pues $6 \not\equiv 1 \pmod{7}$). Sin embargo, $\mathrm{gn}((1, 0)) = (-1, 0) = (6, 0) = h_{5,7}^2$, confirmando que la rama negativa es indispensable.
+
+\begin{center}
+\tablacaption{Tabla 1: Verificaci\'on en SymPy de $h_{5,7}^a$ para $0 \le a \le 11$ y su signo proyectivo.}
+\smallskip
+{\footnotesize
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$a$ & $a \bmod 4$ & $a \bmod 2$ & $h_{5,7}^a$ & $h_{5,7}^{a \bmod 2}$ & Rama del Teorema \#208 \\
+\hline
+$0, 4, 8$ & $0$ & $0$ & $(1, 0)$ & $(1, 0)$ & Izquierda ($+$) \\
+$1, 5, 9$ & $1$ & $1$ & $(0, 1)$ & $(0, 1)$ & Izquierda ($+$) \\
+$2, 6, 10$ & $2$ & $0$ & $(6, 0)$ & $(1, 0)$ & Derecha ($\mathrm{gn}$) \\
+$3, 7, 11$ & $3$ & $1$ & $(0, 6)$ & $(0, 1)$ & Derecha ($\mathrm{gn}$) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 4: Interacci\'on con $h_{17,7}$ y $h_{r,7}$ en el Bloque 1 del C\'odigo 01}
+
+En el Bloque~1, los tres generadores normalizados m\'odulo $7$ son $h_{5,7} = (0, 1)$, $h_{17,7} = (0, 6) = -i$ y $h_{r,7} = (0, 1) = i$, todos pertenecientes al subgrupo de cuatro unidades $\{\pm 1, \pm i\} \subset U_7$. Al multiplicar $h_{5,7}^a$ por las orientaciones $\mathrm{orient}(h_{17,7}, b_1)$ y $\mathrm{orient}(h_{r,7}, b_2)$, el Teorema \#208 garantiza que, salvo signo global $\pm 1$, el resultado depende exclusivamente de la paridad $a \bmod 2$, completando la reducci\'on proyectiva m\'odulo $7$ de toda la familia $L = 5^a \cdot 17 \cdot 661$.
+
+
+\section{Paso pen\'ultimo: Protocolo de auditor\'ia independiente en SymPy y control de integridad}
+
+Con el fin de descartar errores de transcripci\'on, signos o constantes num\'ericas antes de cerrar el paquete, se ejecut\'o una auditor\'ia independiente en Python/SymPy sobre todos los datos aritm\'eticos del Teorema \#208:
+\begin{enumerate}
+\item \textbf{Verificaci\'on simb\'olica exacta:} toda identidad algebraica o eliminaci\'on lineal se expandi\'o y simplific\'o simb\'olicamente sobre $\Z$ sin aproximaciones de punto flotante.
+\item \textbf{Verificaci\'on modular y de fronteras:} todo residuo m\'odulo $p$ o $p^k$, toda primalidad y toda desigualdad de frontera se evalu\'o en aritm\'etica entera de precisi\'on arbitraria, comprobando tanto el lado v\'alido como el contraejemplo inmediato que prueba la agudeza de las hip\'otesis.
+\item \textbf{Coincidencia con el n\'ucleo de Lean 4:} el m\'odulo verificado importa directamente el extracto puro del Teorema \#208, impidiendo cualquier divergencia entre el enunciado documentado y el certificado por el compilador.
+\end{enumerate}
+
+\section{Paso final: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Todas las etapas de la demostraci\'on anterior est\'an certificadas formalmente en Lean 4.36.0 + Mathlib mediante el extracto fiel del archivo \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean} (L108--L116) y su m\'odulo de verificaci\'on acoplado (puente algebraico, motores estructurales y Teorema Maestro). La compilaci\'on en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) confirma \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, ausencia total de \texttt{native\_decide} y dependencia exclusiva de axiomas est\'andar, cuyo registro completo consta en \path{VERIFICACION_FINAL_LEAN.txt} y \path{verificacion_lean_registro.txt}.
+
+\begin{center}
+\tablacaption{Tabla final: Declaraciones certificadas en el m\'odulo verificado del Teorema \#208.}
+\smallskip
+{\scriptsize
+\begin{tabular}{|p{6.1cm}|p{5.0cm}|p{3.1cm}|}
+\hline
+Declaraci\'on Lean 4 & Funci\'on en la demostraci\'on & Axiomas (\texttt{\#print axioms}) \\
+\hline
+\path{teorema_208_phase7_signed} & Puente directo al Teorema \#208 & Est\'andar (ver log) \\
+\path{motor1_orbita_completa_mod7} & \'Orbita exacta de $4$ estados en $\F_7[i]$ & Est\'andar (ver log) \\
+\path{motor2_signo_explicito_mod4} & Regla de signo seg\'un $a \bmod 4$ & Est\'andar (ver log) \\
+\path{motor3_necesidad_del_signo} & Testigo $a = 2$ (necesidad del signo) & Est\'andar (ver log) \\
+\path{teorema_maestro_208} & Conjunci\'on maestra del Teorema \#208 & Est\'andar (ver log) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre de alcance.}
+Este documento completa la prueba rigurosa, paso a paso y formalmente certificada del Teorema \#208 de MILO. El Teorema \#208 demuestra incondicionalmente el colapso proyectivo con signo m\'odulo $2$ de $h_{5,7}^a$ en $\F_7[i]$ para todo $a \in \N$. No cierra por s\'i solo la familia $L = 5^a \cdot 17 \cdot 661$, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\begin{thebibliography}{9}
+\bibitem{Bremner} A. Bremner, \emph{On squares of squares}, Acta Arithmetica 88 (1999), 289--297.
+\bibitem{Cain} A. J. Cain, \emph{Nine squares in a $3\times 3$ magic square}, notas de investigaci\'on y s\'intesis del problema cl\'asico.
+\bibitem{RomeYamagishi} N. Rome y S. Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, 2024.
+\bibitem{AuelSinger} A. Auel y N. Singer, \emph{Arithmetic geometry of magic squares of squares}, 2024.
+\bibitem{MILOsrc} G. A. Rojas Avil\'es, \emph{Fuente formal en MILO: \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean} (L108--L116)}, Honda, Tolima, 2026.
+\bibitem{MILOdemo} G. A. Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#208 de MILO}, documento adjunto, 30 de diciembre de 2026.
+\end{thebibliography}
+
+\end{document}
